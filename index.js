@@ -1,7 +1,6 @@
+const morgan = require('morgan')
 const express = require('express')
 const app = express();
-
-app.use(express.json())
 
 let persons = [
     {
@@ -26,6 +25,12 @@ let persons = [
     }
 ];
 
+app.use(express.json());
+
+morgan.token('body', (req) => JSON.stringify(req.body));
+
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'));
+
 app.get('/', (request, response) => {
     response.send('<h1>Hello World!</h1>');
 });
@@ -41,7 +46,7 @@ app.get('/api/persons', (request, response) => {
 });
 
 app.get('/api/persons/:id', (request, response) => {
-    const id = request.params.id
+    const id = request.params.id;
     const person = persons.find(note => note.id === id);
 
     if (person) {
@@ -59,7 +64,7 @@ app.delete('/api/persons/:id', (request, response) => {
 });
 
 app.post('/api/persons', (request, response) => {
-    const body = request.body
+    const body = request.body;
 
     if (!body.name || !body.number) {
         return response.status(400).json({
