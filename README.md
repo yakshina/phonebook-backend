@@ -1,3 +1,3 @@
 # Phonebook / Notes App
 
-Live application link: [Open application](https://phonebook-backend-sv57.onrender.com)
+Live application link: [Open application](https://phonebook-5cxs.onrender.com/)
