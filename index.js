@@ -1,34 +1,14 @@
+require('dotenv').config();
 const morgan = require('morgan');
 const express = require('express');
+const Person = require('./models/person');
 
 const app = express();
 
-let persons = [
-    {
-        name: 'Arto Hellas',
-        number: '040-123456',
-        id: '1'
-    },
-    {
-        name: 'Ada Lovelace',
-        number: '39-44-5323523',
-        id: '2'
-    },
-    {
-        name: 'Dan Abramov',
-        number: '12-43-234345',
-        id: '3'
-    },
-    {
-        name: 'Mary Poppendieck',
-        number: '39-23-6423122',
-        id: '4'
-    }
-];
+let persons = [];
 
 app.use(express.static('dist'));
 app.use(express.json());
-
 
 morgan.token('body', (req) => JSON.stringify(req.body));
 
@@ -40,23 +20,22 @@ app.get('/', (request, response) => {
 
 app.get('/info', (request, response) => {
     response.send(
-        `<p>Phonebook has info for ${persons.length} people</p><p>${new Date()}</p>`
+        `<p>Phonebook has info for ${Person.length} people</p><p>${new Date()}</p>`
     );
 });
 
 app.get('/api/persons', (request, response) => {
-    response.json(persons);
+    Person
+        .find({})
+        .then(persons => {
+            response.json(persons)
+        });
 });
 
 app.get('/api/persons/:id', (request, response) => {
-    const id = request.params.id;
-    const person = persons.find(note => note.id === id);
-
-    if (person) {
-        response.json(person);
-    } else {
-        response.status(404).end();
-    }
+    Person.findById(request.params.id).then(person => {
+        response.json(person)
+    });
 });
 
 app.delete('/api/persons/:id', (request, response) => {
@@ -81,18 +60,17 @@ app.post('/api/persons', (request, response) => {
         });
     }
 
-    const person = {
+    const person = new Person({
         number: body.number,
         name: body.name,
-        id: Math.floor(Math.random() * 30000).toString(),
-    }
+    });
 
-    persons = persons.concat(person);
-
-    response.json(person);
+    person.save().then(result => {
+        response.json(result);
+    });
 });
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT;
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 })
